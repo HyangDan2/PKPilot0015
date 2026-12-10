@@ -5,7 +5,7 @@ import type { ShutterFrameSpec } from '../spec/shutterframe';
 
 export interface HeaderProps {
   spec: ShutterFrameSpec;
-  theme: 'iris' | 'navy';
+  theme: 'light' | 'dark';
   dirty: boolean;
   onTheme: () => void;
   onHelp: () => void;
@@ -63,7 +63,7 @@ export function Header(props: HeaderProps) {
           aria-label={t('header.theme')}
           title={t('header.theme')}
         >
-          <Icon name={props.theme === 'navy' ? 'sun' : 'moon'} size={17} />
+          <Icon name={props.theme === 'dark' ? 'sun' : 'moon'} size={17} />
         </button>
         <NavMenu self="framebuilder" onHelp={props.onHelp} onImportJson={props.onImportJson} onReset={props.onReset} />
       </div>

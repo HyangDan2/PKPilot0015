@@ -3,7 +3,7 @@ import { test, expect, isMobile, openStudio, boxesOverlap } from './fixtures';
 test.describe('HD2Lab shell', () => {
   test('opens in the Navy & Lavender dark theme', async ({ page }) => {
     await openStudio(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'navy');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const shell = await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(shell).toBe('rgb(11, 16, 32)');
   });
@@ -27,12 +27,12 @@ test.describe('HD2Lab shell', () => {
   test('theme toggles to Soft Iris and stays chosen', async ({ page }) => {
     await openStudio(page);
     await page.getByTestId('theme-toggle').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'iris');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const shell = await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(shell).toBe('rgb(250, 250, 253)');
     await page.reload();
     await expect(page.locator('canvas.stage-canvas')).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'iris');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('KO | EN switches every surface and remembers the choice', async ({ page }) => {

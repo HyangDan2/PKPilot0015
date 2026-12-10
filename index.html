@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="navy">
+<html lang="ko" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -36,9 +36,11 @@
          are still read, so a returning visitor keeps their choice. */
       (function () {
         try {
-          var theme = localStorage.getItem('framebuilder.theme') || localStorage.getItem('mynda.theme');
+          var theme = localStorage.getItem('hd2-theme') || localStorage.getItem('framebuilder.theme') || localStorage.getItem('mynda.theme');
           var lang = localStorage.getItem('framebuilder.lang') || localStorage.getItem('mynda.lang');
-          document.documentElement.dataset.theme = theme === 'iris' ? 'iris' : 'navy';
+          document.documentElement.dataset.theme = (theme === 'light' || theme === 'iris') ? 'light' : 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', document.documentElement.dataset.theme === 'dark' ? '#0B1020' : '#FAFAFD');
           document.documentElement.lang = lang === 'en' ? 'en' : 'ko';
         } catch (error) { /* private mode */ }
       })();
