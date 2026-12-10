@@ -18,28 +18,36 @@ import type { Selection } from './editor/selection';
 import { NO_PAN, clampZoom, stepZoom, type View } from './editor/viewport';
 import { I18nContext, translate, type Lang, type TKey, type Vars } from './i18n';
 
-/* The studio's own keys, with the names the app used before it was renamed:
-   a visitor who chose a theme and a language then keeps both. */
-const THEME_KEY = 'framebuilder.theme';
+/* The theme follows the one HD2Lab key every app shares; the names this studio
+   used before (and before the rename) are read once as a fallback. Language
+   keeps the studio's own key, with the pre-rename name still read. */
+const THEME_KEY = 'hd2-theme';
 const LANG_KEY = 'framebuilder.lang';
-const LEGACY_THEME_KEY = 'mynda.theme';
+const LEGACY_THEME_KEYS = ['framebuilder.theme', 'mynda.theme'];
 const LEGACY_LANG_KEY = 'mynda.lang';
 const WIDE = '(min-width: 1024px)';
 
-function stored(key: string, legacy: string): string | null {
+function storedLang(): Lang {
+  return stored(LANG_KEY, [LEGACY_LANG_KEY]) === 'en' ? 'en' : 'ko';
+}
+
+function stored(key: string, legacy: string[]): string | null {
   try {
-    return localStorage.getItem(key) ?? localStorage.getItem(legacy);
+    const value = localStorage.getItem(key);
+    if (value !== null) return value;
+    for (const old of legacy) {
+      const fallback = localStorage.getItem(old);
+      if (fallback !== null) return fallback;
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
-function storedLang(): Lang {
-  return stored(LANG_KEY, LEGACY_LANG_KEY) === 'en' ? 'en' : 'ko';
-}
-
-function storedTheme(): 'iris' | 'navy' {
-  return stored(THEME_KEY, LEGACY_THEME_KEY) === 'iris' ? 'iris' : 'navy';
+function storedTheme(): 'light' | 'dark' {
+  const value = stored(THEME_KEY, LEGACY_THEME_KEYS);
+  return value === 'light' || value === 'iris' ? 'light' : 'dark';
 }
 
 export default function App() {
@@ -49,7 +57,7 @@ export default function App() {
   const [slotNames, setSlotNames] = useState<string[]>(['Fjord Dawn', 'Pine Ridge', 'Snow Field', 'Midnight Sun']);
   const [library, setLibrary] = useState<LibraryItem[]>([]);
   const [selection, setSelection] = useState<Selection>(null);
-  const [theme, setTheme] = useState<'iris' | 'navy'>(storedTheme);
+  const [theme, setTheme] = useState<'light' | 'dark'>(storedTheme);
   const [lang, setLangState] = useState<Lang>(storedLang);
   const [grid, setGrid] = useState(false);
   const [view, setView] = useState<View>({ zoom: 'fit', pan: { ...NO_PAN } });
@@ -189,6 +197,8 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B1020' : '#FAFAFD');
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
   }, [theme]);
 
@@ -702,7 +712,7 @@ export default function App() {
           spec={spec}
           theme={theme}
           dirty={dirty}
-          onTheme={() => setTheme(theme === 'navy' ? 'iris' : 'navy')}
+          onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           onHelp={() => setHelpOpen(true)}
           onImportJson={() => importInput.current?.click()}
           onReset={resetStudio}

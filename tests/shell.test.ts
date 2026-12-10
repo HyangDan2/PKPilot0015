@@ -8,10 +8,10 @@ describe('HD2Lab shell', () => {
   const html = read('index.html');
   const css = read('src/styles.css');
 
-  it('opens in the navy theme, not the old iris default', () => {
-    expect(html).toContain('data-theme="navy"');
-    expect(html).not.toContain('data-theme="iris"');
-    expect(css).toMatch(/html\[data-theme="iris"\]/);
+  it('opens in the dark theme, not the old light default', () => {
+    expect(html).toContain('data-theme="dark"');
+    expect(html).not.toContain('data-theme="light"');
+    expect(css).toMatch(/html\[data-theme="light"\]/);
     expect(css).toMatch(/color-scheme: dark/);
   });
 
